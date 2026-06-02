@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BitLogic Lab Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 20px 32px;
+      background: #111827;
+      border-bottom: 1px solid #334155;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: #93c5fd;
+    }
+
+    header p {
+      margin-top: 4px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    section {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    h2 {
+      color: #60a5fa;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      color: #e5e7eb;
+      border: 1px solid #475569;
+      border-radius: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    pre {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #86efac;
+      white-space: pre-wrap;
+    }
+
+    pre.visible {
+      display: block;
+    }
+
+    pre.error {
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BitLogic Lab Engine</h1>
+    <p>Projeto individual para testes de API com Postman e testes de interface com Robot Framework.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Simulador de Porta Lógica — POST /logic-gate</h2>
+      <p class="description">Selecione uma porta lógica e defina as entradas binárias para calcular a saída.</p>
+
+      <label for="gate">Porta lógica</label>
+      <select id="gate">
+        <option value="AND">AND</option>
+        <option value="OR">OR</option>
+        <option value="NOT">NOT</option>
+        <option value="XOR">XOR</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label for="inputA">Entrada A</label>
+          <select id="inputA">
+            <option value="0">0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+
+        <div id="inputBWrapper">
+          <label for="inputB">Entrada B</label>
+          <select id="inputB">
+            <option value="0">0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnLogicGate">Simular porta lógica</button>
+      <pre id="resultLogicGate"></pre>
+    </section>
+
+    <section>
+      <h2>Conversor IEEE 754 — POST /ieee754</h2>
+      <p class="description">Informe um número decimal para visualizar sua representação IEEE 754 de 32 bits.</p>
+
+      <label for="valor">Valor decimal</label>
+      <input type="number" id="valor" step="any" placeholder="Ex.: 0.5, -3.14, 0" />
+
+      <button id="btnIeee">Converter para IEEE 754</button>
+      <pre id="resultIeee"></pre>
+    </section>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    document.getElementById('gate').addEventListener('change', function () {
+      const wrapper = document.getElementById('inputBWrapper');
+      wrapper.style.display = this.value === 'NOT' ? 'none' : 'block';
+    });
+
+    document.getElementById('btnLogicGate').addEventListener('click', async () => {
+      const gate = document.getElementById('gate').value;
+      const a = Number(document.getElementById('inputA').value);
+      const b = Number(document.getElementById('inputB').value);
+      const body = gate === 'NOT' ? { gate, a } : { gate, a, b };
+      const result = document.getElementById('resultLogicGate');
+
+      try {
+        const response = await fetch(`${API}/logic-gate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        result.className = response.ok ? 'visible' : 'visible error';
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.className = 'visible error';
+        result.textContent = 'Erro ao conectar à API.';
+      }
+    });
+
+    document.getElementById('btnIeee').addEventListener('click', async () => {
+      const value = document.getElementById('valor').value;
+      const result = document.getElementById('resultIeee');
+
+      if (value === '') {
+        result.className = 'visible error';
+        result.textContent = 'Informe um valor numérico.';
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API}/ieee754`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ valor: Number(value) })
+        });
+
+        const data = await response.json();
+        result.className = response.ok ? 'visible' : 'visible error';
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.className = 'visible error';
+        result.textContent = 'Erro ao conectar à API.';
+      }
+    });
+  </script>
+</body>
+</html>

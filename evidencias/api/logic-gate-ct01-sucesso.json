@@ -1,0 +1,10 @@
+{
+  "status": "sucesso",
+  "gate": "AND",
+  "entradas": {
+    "a": 1,
+    "b": 1
+  },
+  "saida": 1,
+  "timestamp": "2026-06-01T22:10:00.000Z"
+}

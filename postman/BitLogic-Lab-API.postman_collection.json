@@ -1,0 +1,411 @@
+{
+  "info": {
+    "name": "BitLogic Lab Engine - Testes de API - Bruno",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Coleção Postman para os dois testes de API do projeto individual."
+  },
+  "item": [
+    {
+      "name": "Teste 1 - POST /logic-gate",
+      "item": [
+        {
+          "name": "CT01 - AND com entradas válidas (1,1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gate\": \"AND\",\n  \"a\": 1,\n  \"b\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/logic-gate",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "logic-gate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status deve ser sucesso\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.status).to.eql(\"sucesso\");",
+                  "});",
+                  "pm.test(\"Saída deve ser 1\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.saida).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT02 - AND com entradas válidas (1,0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gate\": \"AND\",\n  \"a\": 1,\n  \"b\": 0\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/logic-gate",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "logic-gate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Saída deve ser 0\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.saida).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT03 - Porta lógica inválida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gate\": \"NAND\",\n  \"a\": 1,\n  \"b\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/logic-gate",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "logic-gate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Mensagem de porta inválida\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.mensagem).to.eql(\"Porta lógica inválida\");",
+                  "});",
+                  "pm.test(\"Código de erro deve ser GATE_INVALIDA\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.codigoErro).to.eql(\"GATE_INVALIDA\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT04 - Entrada A inválida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gate\": \"AND\",\n  \"a\": 5,\n  \"b\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/logic-gate",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "logic-gate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Mensagem de entrada A inválida\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.mensagem).to.eql(\"Entrada A inválida. Use 0 ou 1.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teste 2 - POST /ieee754",
+      "item": [
+        {
+          "name": "CT01 - Decimal positivo válido (0.5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 0.5\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/ieee754",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "ieee754"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Sinal deve ser 0\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ieee754.sinal).to.eql(\"0\");",
+                  "});",
+                  "pm.test(\"Resposta contém campos IEEE 754\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ieee754).to.have.property(\"expoente\");",
+                  "    pm.expect(json.ieee754).to.have.property(\"mantissa\");",
+                  "    pm.expect(json.ieee754).to.have.property(\"binario32\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT02 - Decimal negativo válido (-3.14)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": -3.14\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/ieee754",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "ieee754"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Sinal deve ser 1\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ieee754.sinal).to.eql(\"1\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT03 - Valor zero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 0\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/ieee754",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "ieee754"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Binário deve ter 32 zeros\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ieee754.binario32).to.eql(\"00000000000000000000000000000000\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT04 - Valor ausente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/ieee754",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "ieee754"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Mensagem de valor obrigatório\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.mensagem).to.eql(\"Campo valor é obrigatório\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT05 - Valor inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": \"abc\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/ieee754",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "ieee754"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code deve ser 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Mensagem de valor inválido\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.mensagem).to.eql(\"Valor inválido. Informe um número decimal.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

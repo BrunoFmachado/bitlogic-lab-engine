@@ -1,0 +1,6 @@
+{
+  "status": "erro",
+  "mensagem": "Campo valor é obrigatório",
+  "codigoErro": "VALOR_AUSENTE",
+  "timestamp": "2026-06-01T22:22:00.000Z"
+}

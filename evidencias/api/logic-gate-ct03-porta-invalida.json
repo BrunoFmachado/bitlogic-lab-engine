@@ -1,0 +1,6 @@
+{
+  "status": "erro",
+  "mensagem": "Porta lógica inválida",
+  "codigoErro": "GATE_INVALIDA",
+  "timestamp": "2026-06-01T22:12:00.000Z"
+}
